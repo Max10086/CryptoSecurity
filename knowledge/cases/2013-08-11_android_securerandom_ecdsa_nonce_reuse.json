@@ -1,0 +1,34 @@
+{
+  "memory_id": "2013-08-11_android_securerandom_ecdsa_nonce_reuse",
+  "title": "Android `SecureRandom` 缺陷与 ECDSA Nonce 复用事件（倒逼全生态转向 RFC 6979）",
+  "incident_date": "2013-08-11",
+  "category": "软件钱包",
+  "severity": "CRITICAL",
+  "tags": [
+    "android",
+    "securerandom",
+    "ecdsa",
+    "nonce-reuse",
+    "rfc-6979",
+    "rfc6979",
+    "deterministic-signing",
+    "bitcoin",
+    "java",
+    "prng",
+    "Nonce复用",
+    "确定性签名"
+  ],
+  "summary": "2013 年 8 月，Bitcoin.org 发布紧急安全公告：Android 底层 Java 加密架构（JCA）的 `SecureRandom` 实现存在初始化缺陷，未正确从系统熵池初始化 OpenSSL PRNG，导致多款主流安卓比特币钱包在对同一私钥签发不同交易时撞出完全相同的 Nonce（k）与签名坐标 r。攻击者通过扫描区块链上的重复 r 值直接恢复私钥并盗币。此次事件直接推动整个比特币与加密钱包生态全面采用 RFC 6979 确定性签名标准。",
+  "root_cause_pattern": "【缺陷类型：彻底的 Nonce 复用（Nonce Reuse）— 操作系统级加密库初始化缺陷】\n1. 底层平台缺陷：Android 早期版本的 OpenSSL PRNG 在 Java `SecureRandom` 未显式提供种子时初始化偏移错误，导致不同进程或多次签名共享了低熵/重复内部状态。\n2. ECDSA 的致命脆弱性：ECDSA 签名中每次交易必须使用严格唯一且不可预测的临时随机数 k；同一私钥只要有任意两笔不同消息复用了同一个 k，其链上公开签名便会呈现完全相同的 r 值，私钥机密性瞬间彻底瓦解。\n3. 被动可观测性（与 Zilliqa Schnorr 的关键对照）：ECDSA 重复 k 会直接在链上留下相同的 r 值，因此全网扫描器可秒级发现异常地址；但这也意味着攻击者同样能以极低成本全链实时扫荡。",
+  "risk_boundaries": "【Nonce 复用 vs. 确定性签名边界对比】\n| 签名机制 | 出现 1 次弱/重复 Nonce 的后果 | 抗 OS RNG 故障能力 |\n| --- | --- | --- |\n| 传统随机 Nonce ECDSA | 同一私钥 2 笔交易复用相同 k -> 私钥立即暴露 | 弱：高度依赖 OS/硬件运行时随机数质量 |\n| RFC 6979 确定性 ECDSA | k = HMAC-DRBG(私钥, 消息哈希)，不同消息必然产出唯一且不可预测的 k | 强：即便设备运行时 RNG 完全失效，也不会发生 Nonce 复用 |\n| BIP-340 Schnorr（附加辅助随机） | 确定性主派生 + 可选辅助随机混合（抵御故障注入同时避免复用） | 强：兼具抗 RNG 失效与抗侧信道/故障注入能力 |",
+  "engineering_defense": "【生态级里程碑防御方案】\n1. 签名环节全面采用确定性 Nonce 标准（RFC 6979 / BIP-340）：将交易签名与不可靠的运行时 OS PRNG 解耦，彻底根除 ECDSA Nonce 复用这一整类漏洞。\n2. 不盲信移动端/运行时默认加密库：钱包客户端应进行跨版本启动自检，并在关键路径使用经过独立审计的底层密码学库（如 `libsecp256k1`）。\n3. 链上重复 `r` 值实时哨兵监测：交易所、托管机构与公链监控系统应持续对 ECDSA 交易执行重复 `r` 值扫描，一旦发现内部地址命中立刻触发高危告警与风控冻结。\n4. 应急资产迁移：发生过 Nonce 复用的旧私钥已永久失效，用户升级钱包后必须生成全新密钥并转移全部余额。",
+  "reusable_lessons": [
+    "交易签名阶段绝不应单纯依赖操作系统运行时 RNG；ECDSA 必须默认启用 RFC 6979 确定性签名（或 BIP-340 确定性+辅助熵方案）。",
+    "在 ECDSA 中，同一私钥只要有两笔交易复用 Nonce k，私钥即刻彻底暴露，不存在安全缓冲余地。",
+    "对比 2026 年 Zilliqa Schnorr 事件：ECDSA 复用会产生链上可见的重复 r，而 Schnorr 哈希挑战不会，二者需要不同的监测策略。"
+  ],
+  "official_sources": [
+    "https://bitcoin.org/en/alert/2013-08-11-android",
+    "https://datatracker.ietf.org/doc/html/rfc6979"
+  ]
+}

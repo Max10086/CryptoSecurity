@@ -1,0 +1,37 @@
+{
+  "memory_id": "2023-08-08_libbitcoin_bx_milk_sad_cve_2023_39910",
+  "title": "Libbitcoin Explorer (`bx`) “Milk Sad” 32 位梅森旋转 PRNG 漏洞（CVE-2023-39910）",
+  "incident_date": "2023-08-08",
+  "category": "软件钱包",
+  "severity": "CRITICAL",
+  "tags": [
+    "milk-sad",
+    "libbitcoin",
+    "bx",
+    "cve-2023-39910",
+    "mt19937",
+    "mersenne-twister",
+    "prng",
+    "32-bit-seed",
+    "entropy-starvation",
+    "mnemonic",
+    "bitcoin",
+    "distrust",
+    "熵源枯竭",
+    "梅森旋转",
+    "助记词"
+  ],
+  "summary": "2023 年 8 月安全团队 Distrust 披露 Libbitcoin Explorer (`bx` v3.0.0–3.6.0，CVE-2023-39910) 的 `bx seed` 命令存在严重熵源缺陷：其使用非密码学安全的梅森旋转算法（Mersenne Twister `mt19937`）且仅以 32 位系统时间作为种子，将助记词空间从 2^128 坍缩至 2^32（约 42.9 亿种）。攻击者可在普通硬件上全量枚举整个种子空间并跨多条公链自动扫荡资产（因测试生成的首个助记词包含 'milk sad' 而得名）。",
+  "root_cause_pattern": "【缺陷类型：熵源枯竭（Entropy Starvation）— 误用非加密 PRNG + 32 位窄种子】\n1. 算法选型错误：`bx seed` 使用了面向统计模拟的梅森旋转算法 `mt19937`（非 CSPRNG），本身完全不具备密码学不可预测性。\n2. 种子位宽坍缩：初始化 `mt19937` 时仅传入 32 位系统时间戳作为种子，导致无论用户请求生成 128 bit（12 词）还是 256 bit（24 词）助记词，全部可能输出都被锁死在 2^32 ≈ 4.29 × 10^9 个确定性序列中。\n3. 跨链波及：由于 BIP-39 助记词通用于比特币、以太坊及其他多链钱包，同一弱种子在多条链上同时暴露，且历史只收未转的冷钱包也直接暴露在离线枚举范围内。",
+  "risk_boundaries": "【私钥空间坍缩对比表】\n| 方案 | 理论熵空间 | 可能性数量 | 抗离线枚举能力 |\n| --- | --- | --- | --- |\n| 标准 BIP-39（12 词） | 128 bit | ~3.4 × 10^38 | 密码学安全 |\n| 标准 BIP-39（24 词） | 256 bit | ~1.15 × 10^77 | 密码学安全 |\n| Libbitcoin `bx seed` (v3.0–3.6) | 32 bit | 4,294,967,296（约 42.9 亿） | 极危：普通设备数小时至数天可全量覆盖 |\n\n【受影响范围】\n- Libbitcoin Explorer `bx` 3.0.0 至 3.6.0 使用 `bx seed` 生成的所有助记词及派生密钥（含多链资产）。\n- 早期同类弱熵问题后续也延伸揭露出 Trust Wallet 早期浏览器扩展（MT19937 32 位时间戳）等同类历史案例。",
+  "engineering_defense": "【代码审计与钱包安全工程防御规范】\n1. 严格禁止在密钥/助记词/Nonce 生成中使用任何非 CSPRNG：代码静态分析（CI/SAST）应将 `mt19937`、`rand()`、`Math.random()`、Python `random` 模块在加密模块中的调用直接设为构建阻断错误（Build Blocker）。\n2. 强制依赖操作系统 CSPRNG（如 `getrandom` / `/dev/urandom` / `BCryptGenRandom` / `SecRandomCopyBytes`）或硬件 TRNG，禁止使用系统时间戳作为主熵源。\n3. 命令行工具安全默认原则（Secure by Default）：若工具的 `seed` 命令被文档或社区用于生产助记词生成，必须达到生产级密码学熵标准，不能以“仅作示例/测试用途”豁免安全基线。\n4. 事后响应：受影响用户不得仅升级工具，必须立刻用权威高熵钱包生成全新助记词并迁移全部跨链资产。",
+  "reusable_lessons": [
+    "绝不能使用梅森旋转（mt19937）或其他非密码学 PRNG 生成助记词、私钥或随机数。",
+    "输出长度（如 24 词 / 256 bit）不等于真实熵强度——若上游种子只有 32 bit，输出再长也只有 42.9 亿种可能。",
+    "开源 CLI/SDK 一旦被社区教程广泛用于冷钱包生成，其默认安全基线必须等同于生产级硬件钱包标准。"
+  ],
+  "official_sources": [
+    "https://milksad.info/",
+    "https://www.cve.org/CVERecord?id=CVE-2023-39910"
+  ]
+}

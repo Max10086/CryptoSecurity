@@ -1,0 +1,432 @@
+{
+  "sources": [
+    {
+      "name": "Ledger Bitcoin App — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/LedgerHQ/app-bitcoin-new/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["ledger", "hardware-wallet", "bitcoin", "github-pr"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "repo": "LedgerHQ/app-bitcoin-new", "security_only": true}
+    },
+    {
+      "name": "Ledger Ethereum App — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/LedgerHQ/app-ethereum/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["ledger", "hardware-wallet", "ethereum", "github-pr"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "repo": "LedgerHQ/app-ethereum", "security_only": true}
+    },
+    {
+      "name": "Ledger Live — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/LedgerHQ/ledger-live/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["ledger", "hardware-wallet", "wallet", "github-pr"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "repo": "LedgerHQ/ledger-live", "security_only": true}
+    },
+    {
+      "name": "GitHub Advisories - Ledger Bitcoin App",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/LedgerHQ/app-bitcoin-new/security-advisories",
+      "enabled": true,
+      "tags": ["ledger", "hardware-wallet", "bitcoin"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "repo": "LedgerHQ/app-bitcoin-new"}
+    },
+    {
+      "name": "X Official - @Ledger",
+      "kind": "x_timeline",
+      "url": "https://x.com/Ledger",
+      "enabled": true,
+      "tags": ["ledger", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "handle": "Ledger"}
+    },
+    {
+      "name": "X Official - @Ledger_Donjon (Security Team)",
+      "kind": "x_timeline",
+      "url": "https://x.com/Ledger_Donjon",
+      "enabled": true,
+      "tags": ["ledger", "donjon", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "Ledger", "vendor_type": "硬件钱包", "handle": "Ledger_Donjon"}
+    },
+
+    {
+      "name": "Trezor Firmware — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/trezor/trezor-firmware/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["trezor", "hardware-wallet", "firmware", "github-pr"],
+      "extra": {"vendor": "Trezor", "vendor_type": "硬件钱包", "repo": "trezor/trezor-firmware", "security_only": true}
+    },
+    {
+      "name": "Trezor Suite — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/trezor/trezor-suite/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["trezor", "hardware-wallet", "wallet", "github-pr"],
+      "extra": {"vendor": "Trezor", "vendor_type": "硬件钱包", "repo": "trezor/trezor-suite", "security_only": true}
+    },
+    {
+      "name": "GitHub Advisories - Trezor Firmware",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/trezor/trezor-firmware/security-advisories",
+      "enabled": true,
+      "tags": ["trezor", "hardware-wallet", "firmware"],
+      "extra": {"vendor": "Trezor", "vendor_type": "硬件钱包", "repo": "trezor/trezor-firmware"}
+    },
+    {
+      "name": "Trezor Official Blog",
+      "kind": "rss",
+      "url": "https://blog.trezor.io/feed",
+      "enabled": true,
+      "tags": ["trezor", "hardware-wallet", "official-blog"],
+      "extra": {"vendor": "Trezor", "vendor_type": "硬件钱包"}
+    },
+    {
+      "name": "X Official - @Trezor",
+      "kind": "x_timeline",
+      "url": "https://x.com/Trezor",
+      "enabled": true,
+      "tags": ["trezor", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "Trezor", "vendor_type": "硬件钱包", "handle": "Trezor"}
+    },
+
+    {
+      "name": "OneKey Firmware Pro — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/OneKeyHQ/firmware-pro/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["onekey", "hardware-wallet", "firmware", "github-pr"],
+      "extra": {"vendor": "OneKey", "vendor_type": "硬件钱包", "repo": "OneKeyHQ/firmware-pro", "security_only": true}
+    },
+    {
+      "name": "OneKey App — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/OneKeyHQ/app-monorepo/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["onekey", "hardware-wallet", "wallet", "github-pr"],
+      "extra": {"vendor": "OneKey", "vendor_type": "硬件钱包", "repo": "OneKeyHQ/app-monorepo", "security_only": true}
+    },
+    {
+      "name": "X Official - @OneKeyHQ",
+      "kind": "x_timeline",
+      "url": "https://x.com/OneKeyHQ",
+      "enabled": true,
+      "tags": ["onekey", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "OneKey", "vendor_type": "硬件钱包", "handle": "OneKeyHQ"}
+    },
+
+    {
+      "name": "Keystone 3 Firmware — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/KeystoneHQ/keystone3-firmware/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["keystone", "hardware-wallet", "firmware", "github-pr"],
+      "extra": {"vendor": "Keystone", "vendor_type": "硬件钱包", "repo": "KeystoneHQ/keystone3-firmware", "security_only": true}
+    },
+    {
+      "name": "X Official - @KeystoneWallet",
+      "kind": "x_timeline",
+      "url": "https://x.com/KeystoneWallet",
+      "enabled": true,
+      "tags": ["keystone", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "Keystone", "vendor_type": "硬件钱包", "handle": "KeystoneWallet"}
+    },
+
+    {
+      "name": "Coldcard Firmware — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/Coldcard/firmware/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["coldcard", "hardware-wallet", "bitcoin", "firmware", "github-pr"],
+      "extra": {"vendor": "Coldcard", "vendor_type": "硬件钱包", "repo": "Coldcard/firmware", "security_only": true}
+    },
+    {
+      "name": "X Official - @COLDCARDwallet",
+      "kind": "x_timeline",
+      "url": "https://x.com/COLDCARDwallet",
+      "enabled": true,
+      "tags": ["coldcard", "hardware-wallet", "bitcoin", "x-twitter"],
+      "extra": {"vendor": "Coldcard", "vendor_type": "硬件钱包", "handle": "COLDCARDwallet"}
+    },
+
+    {
+      "name": "BitBox02 Firmware — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/BitBoxSwiss/bitbox02-firmware/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["bitbox", "hardware-wallet", "firmware", "github-pr"],
+      "extra": {"vendor": "BitBox", "vendor_type": "硬件钱包", "repo": "BitBoxSwiss/bitbox02-firmware", "security_only": true}
+    },
+    {
+      "name": "X Official - @BitBoxSwiss",
+      "kind": "x_timeline",
+      "url": "https://x.com/BitBoxSwiss",
+      "enabled": true,
+      "tags": ["bitbox", "hardware-wallet", "x-twitter"],
+      "extra": {"vendor": "BitBox", "vendor_type": "硬件钱包", "handle": "BitBoxSwiss"}
+    },
+
+    {
+      "name": "MetaMask Extension — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/MetaMask/metamask-extension/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["metamask", "wallet", "browser-extension", "github-pr"],
+      "extra": {"vendor": "MetaMask", "vendor_type": "软件钱包", "repo": "MetaMask/metamask-extension", "security_only": true}
+    },
+    {
+      "name": "GitHub Advisories - MetaMask",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/MetaMask/metamask-extension/security-advisories",
+      "enabled": true,
+      "tags": ["metamask", "wallet", "browser-extension"],
+      "extra": {"vendor": "MetaMask", "vendor_type": "软件钱包", "repo": "MetaMask/metamask-extension"}
+    },
+    {
+      "name": "X Official - @MetaMask",
+      "kind": "x_timeline",
+      "url": "https://x.com/MetaMask",
+      "enabled": true,
+      "tags": ["metamask", "wallet", "x-twitter"],
+      "extra": {"vendor": "MetaMask", "vendor_type": "软件钱包", "handle": "MetaMask"}
+    },
+
+    {
+      "name": "Rabby Wallet — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/RabbyHub/Rabby/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["rabby", "wallet", "evm", "github-pr"],
+      "extra": {"vendor": "Rabby", "vendor_type": "软件钱包", "repo": "RabbyHub/Rabby", "security_only": true}
+    },
+    {
+      "name": "Rabby Official Medium",
+      "kind": "rss",
+      "url": "https://medium.com/feed/@rabby_io",
+      "enabled": true,
+      "tags": ["rabby", "wallet", "official-blog"],
+      "extra": {"vendor": "Rabby", "vendor_type": "软件钱包"}
+    },
+    {
+      "name": "X Official - @Rabby_io",
+      "kind": "x_timeline",
+      "url": "https://x.com/Rabby_io",
+      "enabled": true,
+      "tags": ["rabby", "wallet", "x-twitter"],
+      "extra": {"vendor": "Rabby", "vendor_type": "软件钱包", "handle": "Rabby_io"}
+    },
+
+    {
+      "name": "Trust Wallet Core — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/trustwallet/wallet-core/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["trustwallet", "wallet", "cryptography", "github-pr"],
+      "extra": {"vendor": "Trust Wallet", "vendor_type": "软件钱包", "repo": "trustwallet/wallet-core", "security_only": true}
+    },
+    {
+      "name": "X Official - @TrustWallet",
+      "kind": "x_timeline",
+      "url": "https://x.com/TrustWallet",
+      "enabled": true,
+      "tags": ["trustwallet", "wallet", "x-twitter"],
+      "extra": {"vendor": "Trust Wallet", "vendor_type": "软件钱包", "handle": "TrustWallet"}
+    },
+
+    {
+      "name": "Safe Wallet Monorepo — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/safe-global/safe-wallet-monorepo/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["safe", "multisig", "wallet", "github-pr"],
+      "extra": {"vendor": "Safe (Multisig)", "vendor_type": "多签钱包", "repo": "safe-global/safe-wallet-monorepo", "security_only": true}
+    },
+    {
+      "name": "GitHub Advisories - Safe Multisig",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/safe-global/safe-smart-account/security-advisories",
+      "enabled": true,
+      "tags": ["safe", "multisig", "smart-contract"],
+      "extra": {"vendor": "Safe (Multisig)", "vendor_type": "多签钱包", "repo": "safe-global/safe-smart-account"}
+    },
+    {
+      "name": "X Official - @safe",
+      "kind": "x_timeline",
+      "url": "https://x.com/safe",
+      "enabled": true,
+      "tags": ["safe", "multisig", "x-twitter"],
+      "extra": {"vendor": "Safe (Multisig)", "vendor_type": "多签钱包", "handle": "safe"}
+    },
+
+    {
+      "name": "Coinbase Wallet SDK — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/coinbase/coinbase-wallet-sdk/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["coinbase-wallet", "wallet", "github-pr"],
+      "extra": {"vendor": "Coinbase Wallet", "vendor_type": "软件钱包", "repo": "coinbase/coinbase-wallet-sdk", "security_only": true}
+    },
+    {
+      "name": "Rainbow Wallet — Security PRs",
+      "kind": "github_prs",
+      "url": "https://api.github.com/repos/rainbow-me/rainbow/pulls?state=all&sort=updated&direction=desc&per_page=25",
+      "enabled": true,
+      "tags": ["rainbow", "wallet", "github-pr"],
+      "extra": {"vendor": "Rainbow", "vendor_type": "软件钱包", "repo": "rainbow-me/rainbow", "security_only": true}
+    },
+    {
+      "name": "X Official - @phantom",
+      "kind": "x_timeline",
+      "url": "https://x.com/phantom",
+      "enabled": true,
+      "tags": ["phantom", "solana", "wallet", "x-twitter"],
+      "extra": {"vendor": "Phantom", "vendor_type": "软件钱包", "handle": "phantom"}
+    },
+
+    {
+      "name": "CISA KEV (Known Exploited Vulnerabilities)",
+      "kind": "cisa_kev",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "enabled": true,
+      "tags": ["cisa-kev", "actively-exploited", "infrastructure", "zero-day", "rce"]
+    },
+    {
+      "name": "Bitcoin Core Official Advisories & News",
+      "kind": "rss",
+      "url": "https://bitcoincore.org/en/rss.xml",
+      "enabled": true,
+      "tags": ["bitcoin", "protocol", "cve", "core"]
+    },
+    {
+      "name": "Bitcoin Optech",
+      "kind": "rss",
+      "url": "https://bitcoinops.org/feed.xml",
+      "enabled": true,
+      "tags": ["bitcoin", "protocol", "wallet", "quantum"]
+    },
+    {
+      "name": "DeFiLlama Hacks Database",
+      "kind": "defillama_hacks",
+      "url": "https://api.llama.fi/hacks",
+      "enabled": true,
+      "tags": ["defi", "hacks", "post-mortem", "incident-db"]
+    },
+    {
+      "name": "Rekt News",
+      "kind": "rss",
+      "url": "https://rekt.news/rss/feed.xml",
+      "enabled": true,
+      "tags": ["defi", "incident", "post-mortem"]
+    },
+    {
+      "name": "SlowMist (慢雾)",
+      "kind": "rss",
+      "url": "https://slowmist.medium.com/feed",
+      "enabled": true,
+      "tags": ["slowmist", "real-time-alert", "phishing", "wallet", "defi"]
+    },
+    {
+      "name": "X Security Alert - @SlowMist_Team",
+      "kind": "x_timeline",
+      "url": "https://x.com/SlowMist_Team",
+      "enabled": true,
+      "tags": ["slowmist", "real-time-alert", "x-twitter"],
+      "extra": {"vendor": "SlowMist / 安全预警", "vendor_type": "实时预警", "handle": "SlowMist_Team"}
+    },
+    {
+      "name": "X Security Alert - @PeckShieldAlert",
+      "kind": "x_timeline",
+      "url": "https://x.com/PeckShieldAlert",
+      "enabled": true,
+      "tags": ["peckshield", "real-time-alert", "x-twitter"],
+      "extra": {"vendor": "PeckShield / 安全预警", "vendor_type": "实时预警", "handle": "PeckShieldAlert"}
+    },
+    {
+      "name": "X Security Alert - @CertiKAlert",
+      "kind": "x_timeline",
+      "url": "https://x.com/CertiKAlert",
+      "enabled": true,
+      "tags": ["certik", "real-time-alert", "x-twitter"],
+      "extra": {"vendor": "CertiK / 安全预警", "vendor_type": "实时预警", "handle": "CertiKAlert"}
+    },
+    {
+      "name": "Immunefi Bug Bounty & Disclosures",
+      "kind": "rss",
+      "url": "https://medium.com/feed/immunefi",
+      "enabled": true,
+      "tags": ["immunefi", "bug-bounty", "post-mortem", "defi"]
+    },
+    {
+      "name": "Trail of Bits Blog",
+      "kind": "rss",
+      "url": "https://blog.trailofbits.com/feed/",
+      "enabled": true,
+      "tags": ["audit", "cryptography", "supply-chain", "smart-contract"]
+    },
+    {
+      "name": "Ethereum Foundation Blog",
+      "kind": "rss",
+      "url": "https://blog.ethereum.org/feed.xml",
+      "enabled": true,
+      "tags": ["ethereum", "protocol"]
+    },
+    {
+      "name": "Chainalysis Threat Reports",
+      "kind": "rss",
+      "url": "https://www.chainalysis.com/blog/feed/",
+      "enabled": true,
+      "tags": ["threat-report", "scam", "drainer", "macro"]
+    },
+    {
+      "name": "TRM Labs Intelligence",
+      "kind": "rss",
+      "url": "https://www.trmlabs.com/resources/blog/rss.xml",
+      "enabled": true,
+      "tags": ["threat-report", "hack-tracking", "macro"]
+    },
+    {
+      "name": "BleepingComputer (Crypto & Infostealers)",
+      "kind": "rss",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "enabled": true,
+      "tags": ["infostealer", "fake-captcha", "sim-swap", "supply-chain"],
+      "extra": {"require_crypto_context": true}
+    },
+    {
+      "name": "The Hacker News (Crypto & Infostealers)",
+      "kind": "rss",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "enabled": true,
+      "tags": ["infostealer", "fake-captcha", "malware", "supply-chain"],
+      "extra": {"require_crypto_context": true}
+    },
+    {
+      "name": "GitHub Advisories - Bitcoin Core",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/bitcoin/bitcoin/security-advisories",
+      "enabled": true,
+      "tags": ["bitcoin", "node", "protocol"]
+    },
+    {
+      "name": "GitHub Advisories - go-ethereum",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/ethereum/go-ethereum/security-advisories",
+      "enabled": true,
+      "tags": ["ethereum", "client", "node"]
+    },
+    {
+      "name": "GitHub Advisories - Solana Agave",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/anza-xyz/agave/security-advisories",
+      "enabled": true,
+      "tags": ["solana", "validator", "protocol"]
+    },
+    {
+      "name": "GitHub Advisories - OpenZeppelin Contracts",
+      "kind": "github_advisories",
+      "url": "https://api.github.com/repos/OpenZeppelin/openzeppelin-contracts/security-advisories",
+      "enabled": true,
+      "tags": ["smart-contract", "evm"]
+    }
+  ]
+}

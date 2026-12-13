@@ -1,0 +1,24 @@
+{
+  "advisories": [
+    {
+      "source_name": "Public Hardware Wallet Security Advisory",
+      "title": "Ledger 比特币应用旧版本（< 2.6.0）Taproot 地址签名随机数处理缺陷预警",
+      "url": "https://support.ledger.com/security-advisories/bitcoin-app-taproot-entropy",
+      "published_at": "2026-12-11",
+      "severity": "CRITICAL",
+      "tags": ["ledger", "hardware-wallet", "bitcoin", "taproot", "signature", "entropy"],
+      "summary": "12 月 10 日安全研究员公开披露多名 Ledger 用户比特币 Taproot 地址（bc1p...）资金异常转移，12 月 11 日 Ledger 官方确认该问题源于 Bitcoin App 2.6.0 之前版本的签名随机数/熵源处理缺陷，而非比特币协议或安全芯片本身被攻破。",
+      "content": "事件经过：12 月 10 日，安全研究员率先在社区披露多名 Ledger 用户的比特币 Taproot 地址（bc1p... 开头）出现资产被盗情况，而同一助记词派生出的其他类型地址未受波及。12 月 11 日，Ledger 官方发布确认通告并敦促用户更新。\n\n高层次成因（防御视角）：问题位于 Ledger Bitcoin App < 2.6.0 在构造 Taproot 交易签名时的随机数/熵源处理流程。若用户在同一 Taproot 地址上重复发起多次支出交易，多次签名暴露的关联信息会破坏私钥机密性。未复用同一 Taproot 地址或仅使用其他地址类型的用户未触发该风险条件。\n\n官方建议：立即通过 Ledger Live 将 Bitcoin App 升级至 2.6.0 及以上版本，并对曾重复支出的旧 Taproot 地址执行资产迁移至全新地址。"
+    },
+    {
+      "source_name": "DeFi Security Monitoring Digest",
+      "title": "示例通告：某 EVM 借贷协议预言机价格更新边界校验缺陷",
+      "url": "https://example.org/advisories/defi-oracle-staleness-check",
+      "published_at": "2026-12-08",
+      "severity": "HIGH",
+      "tags": ["defi", "smart-contract", "oracle", "evm"],
+      "summary": "2026-12-08 协议安全团队披露其 V2 借贷池价格预言机适配器缺少过期时间戳校验，已在当日触发紧急暂停并上线修复合约。",
+      "content": "2026-12-08 协议监控系统检测到部分小币种喂价在网络拥堵期间出现延迟，V2 适配器未校验最新喂价更新时间，可能导致清算阈值计算偏差。团队于 2026-12-08 暂停受影响池子借款功能，并于同日发布经过审计的新版本适配器合约。建议流动性提供者及借款人关注官方公告，核对自身仓位健康因子并在官方确认恢复后再进行操作。"
+    }
+  ]
+}

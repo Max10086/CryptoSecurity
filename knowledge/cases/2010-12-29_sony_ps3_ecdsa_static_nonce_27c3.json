@@ -1,0 +1,31 @@
+{
+  "memory_id": "2010-12-29_sony_ps3_ecdsa_static_nonce_27c3",
+  "title": "Sony PlayStation 3 (PS3) ECDSA 静态常量 Nonce 灾难（27C3 · fail0verflow）",
+  "incident_date": "2010-12-29",
+  "category": "基础设施",
+  "severity": "CRITICAL",
+  "tags": [
+    "ps3",
+    "sony",
+    "fail0verflow",
+    "27c3",
+    "ecdsa",
+    "static-nonce",
+    "nonce-reuse",
+    "firmware-signing",
+    "Nonce复用",
+    "固件签名"
+  ],
+  "summary": "2010 年 12 月第 27 届混沌通信大会（27C3）上，安全研究团队 fail0verflow 披露 Sony 在 PlayStation 3 固件与游戏代码 ECDSA 签名流程中，将本应每次独立随机生成的 Nonce k 硬编码为了一个固定常数。攻击者仅需两份官方公开发布的合法固件签名即可在瞬间完整还原 Sony 主机根私钥，导致整代主机的硬件信任根彻底瓦解。",
+  "root_cause_pattern": "【缺陷类型：彻底的 Nonce 复用（Nonce Reuse）— 将随机 Nonce 写死为常量】\n1. 严重误解 ECDSA 前置假设：签名端实现把本该每次随机且保密的临时值 k 写死成静态常量（经典讽刺梗“4 — chosen by fair dice roll”）。\n2. 只需 2 份公开签名即可击穿信任根：由于所有官方固件均由同一根私钥与同一常量 k 签署，公开二进制自带的签名本身即直接泄露了最高权限根私钥，无需触碰任何硬件安全芯片或物理拆机。\n3. 信任根不可逆崩塌：与硬件钱包固件签名场景高度类似，一旦硬编码在 BootROM 中的公钥对应私钥泄露，厂商无法单靠简单软件更新挽回旧设备信任根。",
+  "risk_boundaries": "【签名次数与暴露边界】\n| 公开签名样本数 | 静态 Nonce 场景下的安全性 |\n| --- | --- |\n| 1 份签名 | 只要 k 未知且保密，单份签名本身暂不直接暴露私钥（若 k 常量值本身硬编码在可逆向端则 1 份即破） |\n| ≥ 2 份签名 | 公开链上/固件签名自带相同 r 值，基础线性代数即可瞬间唯一解出根私钥 |\n\n【防御类比价值】\n- 固件签名、跨链桥多签、钱包交易签名均遵循同一数学底线：哪怕硬件防篡改做得再坚固，只要签名端 Nonce 发生复用，攻击者完全不需要触碰设备即可远程拿走根私钥。",
+  "engineering_defense": "【固件与链上签名系统工程防御】\n1. 全面采用确定性签名规范（RFC 6979 / Ed25519 / BIP-340），并在签名单元测试中显式断言：对两条不同消息签名绝不可产出相同的 r 值。\n2. 信任根分层与可吊销机制（Key Hierarchy & Revocation）：最高级别 Root Key 应保持离线、极低频使用，仅用于签发可轮换/可吊销的二级中间发布密钥，避免单次签名器缺陷摧毁整个设备生命周期。\n3. 发布前自动签名一致性门禁（Pre-release Gate）：CI/CD 在发布任何固件或链上批量交易前，自动比对新签名与历史全部公开签名的 r 值，发现重复立即阻断发布。",
+  "reusable_lessons": [
+    "ECDSA 签名 Nonce 绝对不能为常数或可重复值；两份复用 Nonce 的公开签名足以直接摧毁整套硬件信任根。",
+    "高安全硬件（安全芯片/BootROM）无法弥补签名代码中的 Nonce 实现缺陷——攻击者无需接触设备即可远程还原私钥。",
+    "签名发布流水线应内置自动化回归测试：验证不同消息必定产生不同 r 值，并优先使用 RFC 6979 / Ed25519 等确定性标准。"
+  ],
+  "official_sources": [
+    "https://events.ccc.de/congress/2010/Fahrplan/events/4087.en.html"
+  ]
+}

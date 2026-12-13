@@ -1,0 +1,15 @@
+# Local secrets & runtime state
+.env
+.env.local
+data/*.db
+data/*.log
+.DS_Store
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/

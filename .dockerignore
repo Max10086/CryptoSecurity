@@ -1,0 +1,14 @@
+# Never bake local secrets or local SQLite state into container images
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+data/*.db
+data/*.log
+reports/*.md
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+tests/

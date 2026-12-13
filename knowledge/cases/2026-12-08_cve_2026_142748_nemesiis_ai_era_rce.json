@@ -1,0 +1,40 @@
+{
+  "memory_id": "2026-12-08_cve_2026_142748_nemesiis_ai_era_rce",
+  "title": "CVE-2026-142748 (NemesIIS) 微软 IIS/ASP.NET 单请求 RCE 与 AI 自动化后渗透里程碑（CVSS 9.8 · CISA KEV）",
+  "incident_date": "2026-12-08",
+  "category": "基础设施",
+  "severity": "CRITICAL",
+  "tags": [
+    "cve-2026-142748",
+    "cve-2026-105519",
+    "nemesiis",
+    "iis",
+    "asp.net",
+    "dotnet-framework",
+    "rce",
+    "artex-ai",
+    "machinekey",
+    "cisa-kev",
+    "post-exploitation",
+    "ai-security",
+    "基础设施",
+    "远程代码执行",
+    "AI后渗透",
+    "机器密钥"
+  ],
+  "summary": "2026 年 12 月 8 日微软披露并修复经典 ASP.NET（IIS / .NET Framework）未授权远程代码执行漏洞 CVE-2026-142748（业界代号 NemesIIS，CVSS 9.8，已列入 CISA KEV），次日即爆发大规模在野利用；同期伴生 IIS 路径等价绕过在野漏洞 CVE-2026-105519。尤为震撼的是，微软观测到攻击者结合 ARTEX AI 框架在代码编译后仅约 1 秒即展开自动化侦察，持续 21 分钟搜刮 ASP.NET machineKey 与数据库凭据——标志着 AI 已将高危逻辑漏洞的规模化利用与后渗透压缩到秒级窗口。",
+  "root_cause_pattern": "【1. 核心逻辑缺陷（高层次防御视角，不含利用载荷）】\nCVE-2026-142748 属于经典 ASP.NET 动态编译管线的未授权代码注入逻辑缺陷：服务器在解析某些包含异常控制字符/分隔符的 HTTP 请求路径并进入动态编译阶段时，未做好充分的上下文隔离与转义，致使未认证远程请求即可在 IIS 工作进程（w3wp.exe）权限下触发任意代码执行——历史威慑力被业界类比为 2001 年的 IIS 经典单请求逻辑漏洞 CVE-2001-0333。\n\n【2. AI 时代攻防态势质变（ARTEX AI 后渗透特征）】\n- 攻击压缩至秒级：从补丁发布（12-08）到大规模在野利用（12-09）仅隔 1 天；入侵后 ARTEX AI 在约 1 秒内自动执行首条侦察指令，持续 ~21 分钟系统性定位 web.config、ASP.NET machineKey、数据库连接串与 API 密钥。\n- “打补丁 ≠ 踢出攻击者”：一旦 machineKey 或数据库/服务凭据在窗口期内被 AI 自动搜刮走，攻击者即使在管理员打完微软补丁后仍可能伪造视图状态或利用窃取凭据维持持久化访问。\n\n【3. 对 Crypto / Web3 生态的现实波及】\n尽管属于传统 Web2 服务器漏洞，但交易所外围业务、法币出入金门户、部分托管商/OTC 后台、传统机构网关与 Web3 混合云基础设施仍广泛存在 Windows/IIS 或类似 Web 框架（同周 CISA KEV 亦收录了影响大量 Web3 前端的 Vite 未授权 RCE CVE-2026-140097 与 TeamCity CI 接管漏洞 CVE-2026-136858），Web2 边界失守极易演变为 Web3 密钥与前端供应链沦陷。",
+  "risk_boundaries": "【CVE-2026-142748 及同期关联漏洞修复边界表】\n| 漏洞编号 | 别名 / 类型 | CVSS / 状态 | 受影响范围 | 修复要求 |\n| --- | --- | --- | --- | --- |\n| CVE-2026-142748 | NemesIIS（ASP.NET 动态编译未授权 RCE） | CVSS 9.8 · CISA KEV（大规模在野利用） | Windows / Windows Server 上运行经典 ASP.NET 的 .NET Framework 3.5 / 4.6.2 / 4.7 / 4.7.1 / 4.7.2 / 4.8 / 4.8.1 | 安装 2026-12 微软 .NET Framework 安全更新并重启 |\n| CVE-2026-105519 | IIS 路径等价 / 访问控制绕过 | CISA KEV（在野利用） | 同期受影响 Windows / IIS 版本 | 需同步安装 Windows / IIS 带外安全更新（不可只打 .NET 补丁） |\n\n【补丁与后渗透时间窗口红线】\n- 2026-12-08：微软发布补丁。\n- 2026-12-09：Huntress / Unit 42 / FortiGuard 等监测到全网大规模在野利用（系统侦察、Webshell、挖矿与后续勒索软件）。\n- 任何在 2026-12-08 至打补丁重启前曾公网暴露的经典 ASP.NET/IIS 主机，均须按“假设已遭自动化触达”执行取证与密钥轮换，不可仅靠打补丁结案。",
+  "engineering_defense": "【面向基础设施与 Crypto/Web3 团队的防御与应急工程清单】\n1. 双补丁齐打 + 强制重启：对公网及内网 IIS/经典 ASP.NET 服务器同时安装 2026-12 `.NET Framework` 安全更新（修复 CVE-2026-142748）与 `Windows/IIS` 安全更新（修复 CVE-2026-105519），并完成系统重启使二进制缓解生效。\n2. 假定凭据已泄露的“补丁后轮换”原则：对在野窗口期曾暴露的主机，强制轮换 ASP.NET `machineKey`、数据库连接密码、内部 API Token、签名服务凭据，并全量废止旧会话（Session / Cookie / JWT）。\n3. 主机与日志应急取证（Forensic Triage）：\n   - 重点排查 IIS 工作进程 `w3wp.exe` 是否拉起异常子进程（`cmd.exe`、`powershell.exe`、`whoami`、`ipconfig`、`netstat`）及异常临时编译文件/Webshell。\n   - 审查 IIS 访问与错误日志中的异常路径编码与控制字符特征；在补丁窗口期立即开启 WAF 路径控制字符拦截规则（如 Azure WAF 托管规则）作为纵深缓解。\n4. 纳入 CISA KEV 零噪声高危监控：Crypto 安全情报系统不能只盯链上合约，必须订阅 CISA KEV 官方目录以在 24 小时内响应影响前端（如 Vite）、CI/CD（如 TeamCity）与网关服务器（如 IIS / Fortinet）的在野核弹 CVE。",
+  "reusable_lessons": [
+    "AI 已将高危 1-day/0-day 的规模化扫描与后渗透凭据搜刮压缩到秒级（ARTEX AI 在 1 秒内开始执行命令），传统按周/月推进的补丁周期已彻底失效。",
+    "面对高危 RCE（尤其是 AI 自动化后渗透），“只打补丁不轮换凭据”等于留着后门：必须同步轮换 machineKey、数据库与 API 密钥并废止旧会话。",
+    "Web2 基础设施核弹漏洞（IIS / Vite / TeamCity / OpenSSL / orjson）同样直接威胁交易所、托管商与 Web3 前端供应链，必须通过 CISA KEV 等高信噪比源持续监控。",
+    "修复复合型 IIS/OS 漏洞时要核对是否同时存在带外伴生 CVE（如 CVE-2026-142748 与 CVE-2026-105519），并确保按官方要求完成重启与取证排查。"
+  ],
+  "official_sources": [
+    "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html"
+  ]
+}

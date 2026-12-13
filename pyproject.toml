@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-sec-agent"
+version = "0.1.0"
+description = "Defensive Crypto Security Intelligence & Community Briefing Agent"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+crypto-sec-agent = "crypto_sec_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

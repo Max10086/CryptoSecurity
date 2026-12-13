@@ -1,0 +1,46 @@
+{
+  "memory_id": "2026-12-13_prng_three_catastrophic_failure_modes_framework",
+  "title": "PRNG / CSPRNG 密码学灾难三大模式总纲与防御审计框架（9 大经典案例对照）",
+  "incident_date": "2026-12-13",
+  "category": "协议层",
+  "severity": "CRITICAL",
+  "tags": [
+    "prng",
+    "csprng",
+    "trng",
+    "entropy-starvation",
+    "nonce-bias",
+    "nonce-reuse",
+    "backdoor",
+    "rfc-6979",
+    "audit-framework",
+    "ledger",
+    "coldcard",
+    "zilliqa",
+    "milk-sad",
+    "profanity",
+    "debian",
+    "ps3",
+    "伪随机数",
+    "熵源枯竭",
+    "截断偏差",
+    "Nonce复用",
+    "防御框架"
+  ],
+  "summary": "汇总加密资产与信息安全史上 9 起标志性随机数灾难，将全部 PRNG/CSPRNG 失效归纳为三大核心模式（熵源枯竭、截断/范围转换偏差、Nonce 复用）加一类标准暗门（算法后门），为 Agent 分析未来新漏洞提供统一的根因分类、触发前提判断与应急处置决策树。",
+  "root_cause_pattern": "【伪随机数（PRNG/CSPRNG）四大经典失效模式】\n1. 熵源枯竭（Entropy Starvation）：源头随机空间严重不足（如 32 位时间戳、PID、未接通硬件 TRNG 的静默软件回退）。\n   - 代表案例：Coldcard (2026, ~40-bit 回退)、Libbitcoin Milk Sad (2023, mt19937 32-bit)、Profanity (2022, 32-bit 靓号种子)、Debian OpenSSL (2008, 32,768 PID)。\n   - 致命特点：**零交易即可被盗**——攻击者只需离线枚举公钥/地址，长期只进不出的冷钱包也直接暴露。\n\n2. 范围转换或截断偏差（Bias / Truncation）：源头熵充足，但在字节拷贝、模约减或范围映射进入签名 Nonce 时丢失部分位宽（如高 64 bit 恒为 0）。\n   - 代表案例：Zilliqa Legacy Ledger (2026, 8 字节清零)、Ledger Bitcoin App < 2.6.0 Taproot (2026, 签名熵/范围转换缺陷)。\n   - 致命特点：**需复用地址多次签名才触发**（如 Zilliqa 边界为 ≤3 次安全、4 次红线、≥5 次高危），单笔 Schnorr 签名外观无异常，极易长期潜伏。\n\n3. 彻底的 Nonce 复用（Nonce Reuse）：同一私钥签发两笔不同消息使用了完全相同的 Nonce k。\n   - 代表案例：Android SecureRandom (2013)、Sony PS3 固件签名 (2010)。\n   - 致命特点：**2 笔交易瞬间失守**；在 ECDSA 下会在链上留下重复 r 值，可被被动扫描器秒级定位。\n\n4. 算法/标准级暗门（Algorithmic Backdoor）：标准内置不透明常量陷门（如 Dual_EC_DRBG 的 P/Q 点关系）。",
+  "risk_boundaries": "【三大模式触发前提、补丁效力与应急决策对照表】\n| 失效模式 | 代表历史案例 | 是否需要发过交易才暴露 | 升级软件/固件补丁能否挽救旧密钥 | 首要应急处置原则 |\n| --- | --- | --- | --- | --- |\n| 1. 熵源枯竭 | Coldcard (2026)、Milk Sad (2023)、Profanity (2022)、Debian OpenSSL (2008) | **否**（仅收过币即可离线枚举） | **不能**（旧助记词/私钥空间永久过小） | 立即废弃旧助记词，在新高熵环境生成全新助记词并抢先迁移；同步更换合约 Owner/多签成员 |\n| 2. 截断/范围偏差 | Zilliqa Legacy (2026)、Ledger Taproot < 2.6.0 (2026) | **是**（需同一私钥/地址多次签名达阈值） | **不能**（已上链签名不可撤销） | 优先排查历史签名次数是否越过安全红线；若协议可控且风险极大，考虑先冻结防抢跑再迁移，单用户则升级后迁移至全新地址 |\n| 3. Nonce 复用 | Android 2013、Sony PS3 (2010) | **是**（同一私钥 ≥ 2 笔签名） | **不能**（私钥已彻底泄露） | 立即废弃旧私钥并迁移资金；工程上强制切换 RFC 6979 / BIP-340 确定性签名 |\n| 4. 算法级后门 | Dual_EC_DRBG (2013) | 视输出暴露面而定 | 替换算法后须轮换历史密钥 | 禁用不透明标准，采用对称原语 CSPRNG + 多源独立熵混合 |",
+  "engineering_defense": "【Agent 分析新 PRNG/钱包 PR 时的五步防御审查清单】\n1. 先判模式：该漏洞属于“助记词生成期（熵源枯竭）”还是“交易签名期（偏差/复用）”？——前者连未动过的冷钱包都危急，后者重点排查地址复用与历史签名次数。\n2. 再判补丁边界：始终在社区预警中用加粗提示强调“升级固件/App 只能防未来，不能救已经暴露的历史助记词或历史已签名地址”。\n3. 审查钱包 GitHub PR 重点信号：重点盯防涉及 `nonce`、`rng`/`trng`、`fallback`、`padding`/`memcpy`/`offset`、`mod n`、`mt19937`、`RFC 6979`、`zeroize` 的任何 1 行级改动。\n4. 社区个人资产长期防御基线：大额资产采用**多厂商硬件多签**（规避单一厂商 RNG 缺陷）、助记词生成叠加**独立物理骰子熵（≥ 50 次）+ 强 Passphrase**、日常坚持**一笔一地址不复用**。\n5. 协议与钱包研发工程底线：TRNG 必须 Fail-Closed 禁止静默降级、签名默认 RFC 6979 / BIP-340、CI 强制禁用非加密 PRNG 并加入熵退化回归测试。",
+  "reusable_lessons": [
+    "几乎所有 PRNG 灾难都归属三大模式：熵源枯竭（零交易即被离线枚举）、截断/范围偏差（多次签名累积泄露）、Nonce 复用（2 笔即破），分析新事件时应第一时间定性。",
+    "无论是助记词弱熵还是历史签名偏差，软件补丁都无法修复历史暴露——社区指引必须把“生成全新地址/助记词并迁移”放在首位。",
+    "单一硬件钱包仍有固件 RNG 缺陷风险（如 Coldcard 2026、Zilliqa/Ledger 2026），大额长期持仓的最强防御是多厂商多签 + 外部物理骰子熵 + 强 Passphrase。"
+  ],
+  "official_sources": [
+    "https://www.zilliqa.com/ledger-incident/post-mortem/",
+    "https://milksad.info/",
+    "https://bitcoin.org/en/alert/2013-08-11-android",
+    "https://www.debian.org/security/2008/dsa-1571",
+    "https://blog.cloudflare.com/why-randomness-matters/"
+  ]
+}

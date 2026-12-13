@@ -1,0 +1,61 @@
+# Google Cloud Build pipeline: build container -> push to Artifact Registry -> deploy to Cloud Run
+# Usage:
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_REGION=us-central1,_AR_REPO=crypto-security,_SERVICE_NAME=crypto-security-agent
+#
+# Recommended: Store LLM_API_KEY and GITHUB_TOKEN in Google Secret Manager and mount them
+# on the Cloud Run service (never commit secrets to Git).
+
+substitutions:
+  _REGION: us-central1
+  _AR_REPO: crypto-security
+  _SERVICE_NAME: crypto-security-agent
+
+steps:
+  - name: "python:3.12-slim"
+    id: "unit-tests"
+    entrypoint: "sh"
+    args:
+      - "-c"
+      - "PYTHONPATH=src python3 -m unittest discover -s tests -v"
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "docker-build"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${SHORT_SHA}"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:latest"
+      - "."
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "docker-push"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}"
+
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    id: "cloud-run-deploy"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE_NAME}"
+      - "--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${SHORT_SHA}"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--port=8080"
+      - "--allow-unauthenticated"
+      - "--memory=512Mi"
+      - "--cpu=1"
+      - "--max-instances=2"
+      - "--set-env-vars=LLM_BASE_URL=https://api.deepseek.com/v1,LLM_MODEL=deepseek-flash"
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${SHORT_SHA}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:latest"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -1,0 +1,34 @@
+{
+  "memory_id": "2013-09-10_dual_ec_drbg_algorithmic_backdoor",
+  "title": "Dual_EC_DRBG 椭圆曲线随机数标准算法级后门事件（NIST SP 800-90A）",
+  "incident_date": "2013-09-10",
+  "category": "协议层",
+  "severity": "CRITICAL",
+  "tags": [
+    "dual_ec_drbg",
+    "nist",
+    "backdoor",
+    "prng",
+    "csprng",
+    "elliptic-curve",
+    "cloudflare",
+    "lavarand",
+    "standards",
+    "cryptography",
+    "算法后门",
+    "伪随机数"
+  ],
+  "summary": "Dual_EC_DRBG 曾被纳入 NIST SP 800-90A 密码学随机数标准并被部分商业加密库（如 RSA BSAFE）设为默认生成器。早在 2007 年密码学家 Shumow 与 Ferguson 即指出其存在结构性陷门风险，2013 年进一步证实该标准存在算法级后门：只要掌握标准中两个预设椭圆曲线基点 P 与 Q 之间的秘密离散对数关系，仅凭少量输出字节即可预测全部后续随机数输出。2014 年 NIST 正式撤回该算法。",
+  "root_cause_pattern": "【缺陷类型：算法级/标准级暗门（Algorithmic Backdoor）— 不透明魔数常量（Nothing-up-my-sleeve 缺失）】\n1. 不透明预设常量：Dual_EC_DRBG 依赖标准直接指定的两个椭圆曲线点 P 和 Q，但未公开说明 Q 的可验证生成过程（违反“Nothing-up-my-sleeve”透明常量原则）。\n2. 陷门结构：若标准制定者秘密选取标量 e 使得 P = e·Q，则观测到单次输出对应的曲线点后，掌握 e 的一方即可推算内部状态并预测后续所有输出。\n3. 商业默认配置扩散：尽管该算法性能极慢且早有学界警告，仍因合规与商业合作成为部分主流 TLS/加密库默认项，进而危及下游 VPN、防火墙与通信加密。",
+  "risk_boundaries": "【CSPRNG 选型与标准透明性边界】\n| 生成器类型 | 透明性与可验证性 | 密码学工程建议 |\n| --- | --- | --- |\n| Dual_EC_DRBG（已撤回） | 常量 Q 来源不透明，存在结构性陷门 | 严禁使用，列入合规黑名单 |\n| Hash_DRBG / HMAC_DRBG / CTR_DRBG / ChaCha20 | 基于透明对称原语，无未知曲线陷门 | 现代加密库与硬件钱包推荐标准 |\n| 多源独立熵混合（如 OS CSPRNG + 硬件 TRNG + 物理独立源） | 单一源失效或受怀疑时不致全盘崩溃 | 高安全基础设施（如 Cloudflare LavaRand / 多签托管）最佳实践 |",
+  "engineering_defense": "【面向 Crypto 协议与硬件钱包的密码学治理准则】\n1. 坚持“Nothing-up-my-sleeve”透明参数原则：任何新密码学协议、椭圆曲线、ZK 电路公共参数或 DRBG 标准，其常量必须可公开复现推导过程（如从公开字符串哈希生成），拒绝来源不明的魔数常量。\n2. 远离复杂且低效的数论型 DRBG：现代 CSPRNG 应优先采用经过广泛审查的对称密码原语（HMAC_DRBG、ChaCha20-based CSPRNG、SHAKE/Keccak 海绵结构）。\n3. 纵深熵混合（Defense-in-Depth Entropy Mixing）：即便使用硬件安全芯片 TRNG，也应与至少一个独立熵源（如 MCU 侧独立噪声源、用户输入/物理骰子）通过密码学哈希混合，确保任意单一组件存在隐蔽缺陷或后门时仍不坍塌。",
+  "reusable_lessons": [
+    "不仅要防范“写歪代码”，还要警惕“不透明标准与黑盒魔数常量”带来的算法级后门风险。",
+    "所有密码学常量必须满足 Nothing-up-my-sleeve 可公开验证原则；优先选用 HMAC_DRBG / ChaCha20 等透明对称 CSPRNG。",
+    "关键密钥生成应结合多源独立熵混合，不把全部信任押注在单一闭源安全芯片或单一标准上。"
+  ],
+  "official_sources": [
+    "https://blog.cloudflare.com/why-randomness-matters/",
+    "https://csrc.nist.gov/News/2014/NIST-Removes-Dual-EC-DRBG-Algorithm-From-SP-800-90A"
+  ]
+}

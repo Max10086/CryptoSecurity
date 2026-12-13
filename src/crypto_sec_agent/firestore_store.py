@@ -267,6 +267,10 @@ class FirestoreStateStore:
     def has_advisory(self, fingerprint: str) -> bool:
         return self.client.get_doc(self.advisories_col, fingerprint) is not None
 
+    def list_advisory_fingerprints(self) -> set[str]:
+        docs = self.client.list_docs(self.advisories_col, max_docs=2000)
+        return {str(d.get("fingerprint") or "") for d in docs if d.get("fingerprint")}
+
     def get_advisory(self, fingerprint: str) -> RawAdvisory | None:
         doc = self.client.get_doc(self.advisories_col, fingerprint)
         if not doc:
@@ -285,9 +289,12 @@ class FirestoreStateStore:
             raw_severity=raw.get("raw_severity", ""),
         )
 
-    def save_advisory(self, advisory: RawAdvisory) -> None:
-        existing = self.client.get_doc(self.advisories_col, advisory.fingerprint)
-        first_seen = (existing or {}).get("first_seen_at") or utc_now_iso()
+    def save_advisory(self, advisory: RawAdvisory, *, known_new: bool = False) -> None:
+        if known_new:
+            first_seen = utc_now_iso()
+        else:
+            existing = self.client.get_doc(self.advisories_col, advisory.fingerprint)
+            first_seen = (existing or {}).get("first_seen_at") or utc_now_iso()
         self.client.set_doc(
             self.advisories_col,
             advisory.fingerprint,

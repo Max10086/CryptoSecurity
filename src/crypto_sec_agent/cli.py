@@ -285,8 +285,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--db", default="")
     p_serve.add_argument("--reports-dir", default="")
     p_serve.add_argument("--offline", action="store_true")
-    p_serve.add_argument("--max-items", type=int, default=5)
-    p_serve.add_argument("--limit-new", type=int, default=5)
+    p_serve.add_argument("--max-items", type=int, default=int(os.getenv("CRYPTO_SEC_MAX_ITEMS", "8")))
+    p_serve.add_argument("--limit-new", type=int, default=int(os.getenv("CRYPTO_SEC_REFRESH_LIMIT_NEW", "15")))
     p_serve.set_defaults(func=cmd_serve)
 
     p_mem = sub.add_parser("memory", help="Manage and query the agent's long-term security knowledge memory")

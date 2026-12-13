@@ -1716,10 +1716,10 @@ DASHBOARD_HTML = """<!doctype html>
         if (!res.ok) throw new Error(data.error || "刷新失败");
         await loadData();
         const errNote = (data.errors && data.errors.length)
-          ? `（部分源异常：${data.errors.length} 项）`
+          ? `（部分源异常 ${data.errors.length} 项：${data.errors.slice(0, 2).join("；")}）`
           : "";
         showBanner(
-          `同步完成：检查 ${data.sources_checked} 个情报源，抓取 ${data.items_collected} 条，新增归档 ${data.items_new} 条${errNote}。`,
+          `同步完成：检查 ${data.sources_checked} 个情报源，抓取 ${data.items_collected} 条，筛选相关 ${data.items_relevant} 条，本次新增中文简报 ${data.items_new} 条${errNote}。`,
           data.errors && data.errors.length ? "" : "ok"
         );
       } catch (err) {
@@ -1762,7 +1762,7 @@ DASHBOARD_HTML = """<!doctype html>
 class DashboardApp:
     """Testable request router for the defensive crypto security web portal."""
 
-    def __init__(self, config: AgentConfig, refresh_limit_new: int = 5) -> None:
+    def __init__(self, config: AgentConfig, refresh_limit_new: int = 15) -> None:
         self.config = config
         self.refresh_limit_new = refresh_limit_new
         self.publisher = CommunityPublisher(config.reports_dir)
@@ -1998,7 +1998,7 @@ def create_server(
     config: AgentConfig,
     host: str = "127.0.0.1",
     port: int = 8765,
-    refresh_limit_new: int = 5,
+    refresh_limit_new: int = 15,
 ) -> ThreadingHTTPServer:
     """Create a local HTTP server exposing the defensive intelligence dashboard."""
     app = DashboardApp(config=config, refresh_limit_new=refresh_limit_new)

@@ -33,7 +33,7 @@ from crypto_sec_agent.firestore_store import (
 )
 from crypto_sec_agent.memory import KnowledgeMemory
 from crypto_sec_agent.models import AgentRunSummary, FeedSource, RawAdvisory, SecurityBrief
-from crypto_sec_agent.pipeline import CryptoSecurityAgent
+from crypto_sec_agent.pipeline import CryptoSecurityAgent, _analysis_priority_key
 from crypto_sec_agent.storage import StateStore, create_storage_backends
 from crypto_sec_agent.web import DashboardApp
 
@@ -709,6 +709,13 @@ class FirestoreBackendTests(unittest.TestCase):
         fs_store, fs_mem = create_storage_backends(cfg)
         self.assertIsInstance(fs_store, FirestoreStateStore)
         self.assertIsInstance(fs_mem, FirestoreKnowledgeMemory)
+
+        # Verify security advisories / CISA KEV outrank routine newer wallet PRs
+        kev_item = RawAdvisory("CISA KEV", "cisa_kev", "Vite RCE", "https://example.org/kev", "2026-12-11", "rce", raw_severity="CRITICAL")
+        rss_item = RawAdvisory("Trail of Bits", "rss", "orjson vuln", "https://example.org/rss", "2026-12-10", "vuln")
+        pr_item = RawAdvisory("OneKey PR", "github_prs", "lint fix", "https://example.org/pr", "2026-12-13", "pr", raw_severity="MEDIUM")
+        ranked = sorted([pr_item, rss_item, kev_item], key=_analysis_priority_key, reverse=True)
+        self.assertEqual([i.source_kind for i in ranked], ["cisa_kev", "rss", "github_prs"])
 
 
 if __name__ == "__main__":

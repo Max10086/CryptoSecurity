@@ -78,6 +78,11 @@ class StateStore:
             ).fetchone()
             return row is not None
 
+    def list_advisory_fingerprints(self) -> set[str]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT fingerprint FROM advisories").fetchall()
+        return {str(r["fingerprint"]) for r in rows}
+
     def get_advisory(self, fingerprint: str) -> RawAdvisory | None:
         with self._connect() as conn:
             row = conn.execute(

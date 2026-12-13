@@ -22,7 +22,7 @@ from .filter import deduplicate_advisories, is_crypto_security_relevant
 from .memory import KnowledgeMemory
 from .models import AgentRunSummary, FeedSource, RawAdvisory, utc_now_iso
 from .publisher import CommunityPublisher
-from .storage import StateStore
+from .storage import create_storage_backends
 
 logger = logging.getLogger(__name__)
 
@@ -32,8 +32,7 @@ class CryptoSecurityAgent:
 
     def __init__(self, config: AgentConfig) -> None:
         self.config = config
-        self.store = StateStore(config.db_path)
-        self.memory = KnowledgeMemory(config.db_path, knowledge_dir=config.knowledge_dir)
+        self.store, self.memory = create_storage_backends(config)
         self.memory.sync_from_directory()
         self.analyzer = DefensiveAnalyzer(config.llm, memory=self.memory)
         self.publisher = CommunityPublisher(config.reports_dir)

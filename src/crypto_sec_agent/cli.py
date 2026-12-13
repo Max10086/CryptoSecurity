@@ -15,7 +15,7 @@ from .memory import KnowledgeMemory
 from .models import FeedSource
 from .pipeline import CryptoSecurityAgent
 from .publisher import CommunityPublisher
-from .storage import StateStore
+from .storage import StateStore, create_storage_backends
 from .web import create_server
 
 
@@ -109,7 +109,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
-    store = StateStore(Path(args.db))
+    cfg = build_config(db_path=Path(args.db) if args.db else None)
+    store, _ = create_storage_backends(cfg)
     briefs = store.list_briefs(limit=args.limit)
     if args.json:
         print(json.dumps(briefs, ensure_ascii=False, indent=2))
@@ -126,7 +127,11 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 
 def cmd_digest(args: argparse.Namespace) -> int:
-    store = StateStore(Path(args.db))
+    cfg = build_config(
+        db_path=Path(args.db) if args.db else None,
+        reports_dir=Path(args.reports_dir),
+    )
+    store, _ = create_storage_backends(cfg)
     briefs = store.list_briefs(limit=args.limit)
     publisher = CommunityPublisher(Path(args.reports_dir))
     digest_md = publisher.render_digest(briefs, limit=args.limit)
@@ -141,7 +146,9 @@ def cmd_digest(args: argparse.Namespace) -> int:
 
 
 def cmd_memory(args: argparse.Namespace) -> int:
-    memory = KnowledgeMemory(Path(args.db), knowledge_dir=Path(args.knowledge_dir))
+    cfg = build_config(db_path=Path(args.db) if args.db else None)
+    cfg.knowledge_dir = Path(args.knowledge_dir)
+    _, memory = create_storage_backends(cfg)
     synced = memory.sync_from_directory()
 
     if args.mem_action == "sync":

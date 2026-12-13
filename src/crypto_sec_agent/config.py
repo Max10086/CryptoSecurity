@@ -34,6 +34,11 @@ class AgentConfig:
     db_path: Path = Path("data/state.db")
     reports_dir: Path = Path("reports")
     knowledge_dir: Path = Path("knowledge/cases")
+    storage_backend: str = "sqlite"  # "sqlite" or "firestore"
+    firestore_project_id: str = ""
+    firestore_database_id: str = "(default)"
+    firestore_collection_prefix: str = "crypto_sec_"
+    firestore_access_token: str = ""
     http_timeout_seconds: int = 20
     max_items_per_source: int = 20
     github_token: str = ""
@@ -187,11 +192,28 @@ def build_config(
         model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
         timeout_seconds=int(os.getenv("LLM_TIMEOUT_SECONDS", "45")),
     )
+    firestore_project_id = os.getenv(
+        "FIRESTORE_PROJECT_ID",
+        os.getenv("GOOGLE_CLOUD_PROJECT", ""),
+    ).strip()
+    raw_backend = os.getenv("STORAGE_BACKEND", "").strip().lower()
+    if raw_backend in ("firestore", "sqlite"):
+        storage_backend = raw_backend
+    elif firestore_project_id and not db_path:
+        storage_backend = "firestore"
+    else:
+        storage_backend = "sqlite"
+
     return AgentConfig(
         sources=sources,
         db_path=db_path or Path(os.getenv("CRYPTO_SEC_DB_PATH", "data/state.db")),
         reports_dir=reports_dir or Path(os.getenv("CRYPTO_SEC_REPORTS_DIR", "reports")),
         knowledge_dir=Path(os.getenv("CRYPTO_SEC_KNOWLEDGE_DIR", "knowledge/cases")),
+        storage_backend=storage_backend,
+        firestore_project_id=firestore_project_id,
+        firestore_database_id=os.getenv("FIRESTORE_DATABASE_ID", "(default)").strip() or "(default)",
+        firestore_collection_prefix=os.getenv("FIRESTORE_COLLECTION_PREFIX", "crypto_sec_").strip() or "crypto_sec_",
+        firestore_access_token=os.getenv("FIRESTORE_ACCESS_TOKEN", "").strip(),
         http_timeout_seconds=int(os.getenv("CRYPTO_SEC_HTTP_TIMEOUT", "20")),
         max_items_per_source=int(os.getenv("CRYPTO_SEC_MAX_ITEMS", "20")),
         github_token=os.getenv("GITHUB_TOKEN", ""),

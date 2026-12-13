@@ -13,11 +13,10 @@ from typing import Any
 
 from .analyzer import DefensiveAnalyzer
 from .config import AgentConfig
-from .memory import KnowledgeMemory
 from .models import SecurityBrief
 from .pipeline import CryptoSecurityAgent
 from .publisher import CommunityPublisher, render_brief_markdown
-from .storage import StateStore
+from .storage import create_storage_backends
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +41,7 @@ def _brief_from_row(row: dict[str, Any]) -> SecurityBrief:
         source_name=data.get("source_name", ""),
         analyzed_at=data.get("analyzed_at", ""),
         analyzer_mode=data.get("analyzer_mode", "heuristic"),
+        recalled_memories=list(data.get("recalled_memories") or []),
     )
 
 
@@ -900,6 +900,7 @@ DASHBOARD_HTML = """<!doctype html>
       sources: [],
       xLiveEnabled: false,
       githubTokenConfigured: false,
+      storageBackend: "本地 SQLite",
       memories: [],
       runs: [],
       selectedId: null,
@@ -1122,6 +1123,10 @@ DASHBOARD_HTML = """<!doctype html>
           </div>
           <h1 class="doc-title">各大钱包厂商 GitHub PR 与官方媒体监控矩阵</h1>
           <div class="doc-meta-grid">
+            <div>
+              <div class="meta-cell-label">数据存储后端</div>
+              <div class="meta-cell-val">${escapeHtml(state.storageBackend)}</div>
+            </div>
             <div>
               <div class="meta-cell-label">GitHub PR / Advisory 状态</div>
               <div class="meta-cell-val">${escapeHtml(ghStatus)}</div>
@@ -1656,6 +1661,7 @@ DASHBOARD_HTML = """<!doctype html>
         state.sources = walletData.sources || [];
         state.xLiveEnabled = Boolean(walletData.x_live_enabled);
         state.githubTokenConfigured = Boolean(walletData.github_token_configured);
+        state.storageBackend = walletData.storage_backend || "本地 SQLite";
         state.memories = memData.memories || [];
         populateCategories();
         updateMetaStrip();
@@ -1752,8 +1758,7 @@ class DashboardApp:
     def __init__(self, config: AgentConfig, refresh_limit_new: int = 5) -> None:
         self.config = config
         self.refresh_limit_new = refresh_limit_new
-        self.store = StateStore(config.db_path)
-        self.memory = KnowledgeMemory(config.db_path, knowledge_dir=config.knowledge_dir)
+        self.store, self.memory = create_storage_backends(config)
         self.memory.sync_from_directory()
         self.publisher = CommunityPublisher(config.reports_dir)
         self._refresh_lock = threading.Lock()
@@ -1802,6 +1807,7 @@ class DashboardApp:
                     "sources": sources_payload,
                     "x_live_enabled": bool(self.config.x_bearer_token or self.config.rsshub_base_url),
                     "github_token_configured": bool(self.config.github_token),
+                    "storage_backend": getattr(self.store, "description", self.config.storage_backend),
                 },
                 ensure_ascii=False,
             ).encode("utf-8")

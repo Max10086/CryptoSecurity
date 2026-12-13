@@ -89,6 +89,18 @@ PYTHONPATH=src python3 -m crypto_sec_agent list --db data/state.db
 PYTHONPATH=src python3 -m crypto_sec_agent digest --db data/state.db -o reports/WEEKLY_DIGEST.md
 ```
 
+## 云端部署（Google Cloud Run + Firestore 持久化）
+
+本项目零第三方依赖内置了 **Google Cloud Firestore REST API v1** 后端（`src/crypto_sec_agent/firestore_store.py`），在 Cloud Run 上自动通过内置 Metadata Server 认证，无需额外安装 `grpcio` 或上传 JSON 密钥文件：
+
+1. 在 GCP 控制台打开 **Firestore**，创建 **Native 模式** 数据库（默认 `(default)`）。
+2. 确保 Cloud Run 运行时服务账号拥有 **Cloud Datastore User（`roles/datastore.user`）** 权限。
+3. 在 Cloud Run 服务环境变量中设置：
+   - `STORAGE_BACKEND=firestore`
+   - `FIRESTORE_PROJECT_ID=<你的 GCP Project ID>`（Cloud Run 上也可自动探测）
+   - `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`、`GITHUB_TOKEN`（敏感 Key 建议用 Secret Manager 挂载）。
+4. 首次启动会自动将仓库中的 10 份长期安全记忆同步进 Firestore `crypto_sec_memories` 集合，所有抓取的简报、钱包 PR 与运行记录将永久持久化。
+
 ## 定时自动化运行（cron 示例）
 
 每 2 小时自动检查一次最新公开安全公告并更新社区简报：

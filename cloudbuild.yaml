@@ -50,8 +50,9 @@ steps:
       - "--allow-unauthenticated"
       - "--memory=512Mi"
       - "--cpu=1"
+      - "--timeout=300"
       - "--max-instances=2"
-      - "--set-env-vars=LLM_BASE_URL=https://api.deepseek.com/v1,LLM_MODEL=deepseek-flash"
+      - "--set-env-vars=STORAGE_BACKEND=firestore,FIRESTORE_PROJECT_ID=${PROJECT_ID},FIRESTORE_DATABASE_ID=(default),LLM_BASE_URL=https://api.deepseek.com/v1,LLM_MODEL=deepseek-flash"
 
 images:
   - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE_NAME}:${SHORT_SHA}"

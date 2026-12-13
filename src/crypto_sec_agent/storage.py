@@ -13,10 +13,16 @@ from .models import AgentRunSummary, RawAdvisory, SecurityBrief, utc_now_iso
 class StateStore:
     """Lightweight SQLite persistence layer."""
 
+    backend_name = "sqlite"
+
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
+
+    @property
+    def description(self) -> str:
+        return f"本地 SQLite ({self.db_path})"
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -244,3 +250,34 @@ class StateStore:
             item["errors"] = json.loads(item.pop("errors_json"))
             results.append(item)
         return results
+
+
+def create_storage_backends(config: Any) -> tuple[Any, Any]:
+    """Instantiate (state_store, knowledge_memory) for sqlite or Google Cloud Firestore."""
+    from .memory import KnowledgeMemory
+
+    if getattr(config, "storage_backend", "sqlite") == "firestore":
+        from .firestore_store import (
+            FirestoreKnowledgeMemory,
+            FirestoreRestClient,
+            FirestoreStateStore,
+        )
+
+        client = FirestoreRestClient(
+            project_id=getattr(config, "firestore_project_id", ""),
+            database_id=getattr(config, "firestore_database_id", "(default)"),
+            access_token=getattr(config, "firestore_access_token", ""),
+            timeout=getattr(config, "http_timeout_seconds", 20),
+        )
+        prefix = getattr(config, "firestore_collection_prefix", "crypto_sec_")
+        store = FirestoreStateStore(client=client, collection_prefix=prefix)
+        memory = FirestoreKnowledgeMemory(
+            client=client,
+            knowledge_dir=config.knowledge_dir,
+            collection_prefix=prefix,
+        )
+        return store, memory
+
+    store = StateStore(config.db_path)
+    memory = KnowledgeMemory(config.db_path, knowledge_dir=config.knowledge_dir)
+    return store, memory

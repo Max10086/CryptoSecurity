@@ -23,10 +23,18 @@ from crypto_sec_agent.collectors.rss import parse_feed_xml
 from crypto_sec_agent.collectors.x_timeline import parse_x_api_tweets_json
 from crypto_sec_agent.config import AgentConfig, LLMConfig, build_config, load_dotenv
 from crypto_sec_agent.filter import deduplicate_advisories, is_crypto_security_relevant
+from crypto_sec_agent.firestore_store import (
+    FirestoreKnowledgeMemory,
+    FirestoreStateStore,
+    decode_document,
+    encode_fields,
+    from_firestore_value,
+    to_firestore_value,
+)
 from crypto_sec_agent.memory import KnowledgeMemory
-from crypto_sec_agent.models import FeedSource, RawAdvisory
+from crypto_sec_agent.models import AgentRunSummary, FeedSource, RawAdvisory, SecurityBrief
 from crypto_sec_agent.pipeline import CryptoSecurityAgent
-from crypto_sec_agent.storage import StateStore
+from crypto_sec_agent.storage import StateStore, create_storage_backends
 from crypto_sec_agent.web import DashboardApp
 
 
@@ -570,6 +578,133 @@ class KnowledgeMemoryTests(unittest.TestCase):
             brief = analyzer.analyze(incoming)
             self.assertTrue(any("2026-08-20_zilliqa_legacy_schnorr_nonce_bias" in m for m in brief.recalled_memories))
             self.assertTrue(any("参考历史安全记忆" in step for step in brief.remediation_steps))
+
+
+class _FakeFirestoreClient:
+    """In-memory mock of FirestoreRestClient preserving REST value encoding round-trip."""
+
+    def __init__(self) -> None:
+        self.project_id = "demo-gcp-project"
+        self.database_id = "(default)"
+        self._cols: dict[str, dict[str, dict]] = {}
+
+    def get_doc(self, collection: str, doc_id: str):
+        raw = self._cols.get(collection, {}).get(doc_id)
+        return decode_document(raw) if raw is not None else None
+
+    def set_doc(self, collection: str, doc_id: str, doc: dict) -> None:
+        self._cols.setdefault(collection, {})[doc_id] = encode_fields(doc)
+
+    def list_docs(self, collection: str, max_docs: int = 500):
+        docs = list(self._cols.get(collection, {}).values())[:max_docs]
+        return [decode_document(d) for d in docs]
+
+
+class FirestoreBackendTests(unittest.TestCase):
+    def test_firestore_value_codec_roundtrip(self) -> None:
+        sample = {
+            "str": "hello",
+            "int": 42,
+            "float": 9.8,
+            "bool": True,
+            "none": None,
+            "list": ["a", 1, {"nested": False}],
+        }
+        encoded = encode_fields(sample)
+        decoded = decode_document(encoded)
+        self.assertEqual(decoded, sample)
+        self.assertEqual(from_firestore_value(to_firestore_value(sample)), sample)
+
+    def test_firestore_state_store_and_memory(self) -> None:
+        client = _FakeFirestoreClient()
+        store = FirestoreStateStore(client=client, collection_prefix="test_")
+        memory = FirestoreKnowledgeMemory(
+            client=client,
+            knowledge_dir=Path("knowledge/cases"),
+            collection_prefix="test_",
+        )
+
+        # Seed bundled knowledge cases into Firestore
+        synced1 = memory.sync_from_directory()
+        self.assertGreaterEqual(synced1, 10)
+        # Second call without force should be a zero-write no-op
+        synced2 = memory.sync_from_directory()
+        self.assertEqual(synced2, 0)
+        self.assertIsNotNone(memory.get("2026-12-08_cve_2026_142748_nemesiis_ai_era_rce"))
+
+        advisory = RawAdvisory(
+            source_name="Ledger Bitcoin App — Security PRs",
+            source_kind="github_prs",
+            title="[PR #421 · MERGED] LedgerHQ/app-bitcoin-new: Fix Taproot nonce",
+            url="https://github.com/LedgerHQ/app-bitcoin-new/pull/421",
+            published_at="2026-12-12",
+            summary="Fixes Taproot Schnorr nonce buffer copy.",
+            content="Detailed PR description.",
+            tags=["ledger", "github-pr"],
+        )
+        self.assertFalse(store.has_advisory(advisory.fingerprint))
+        store.save_advisory(advisory)
+        self.assertTrue(store.has_advisory(advisory.fingerprint))
+        loaded = store.get_advisory(advisory.fingerprint)
+        self.assertIsNotNone(loaded)
+        assert loaded is not None
+        self.assertEqual(loaded.title, advisory.title)
+
+        recalled = memory.recall_for_advisory(advisory, top_k=3)
+        self.assertTrue(any("zilliqa" in r.memory_id for r in recalled))
+
+        brief = SecurityBrief(
+            fingerprint=advisory.fingerprint,
+            title="Ledger Taproot PR 安全修复",
+            incident_date="2026-12-12",
+            severity="CRITICAL",
+            category="硬件钱包",
+            affected_scope=["Bitcoin App < 2.6.0"],
+            patch_status="已发布补丁",
+            timeline=["2026-12-12: PR 合并"],
+            root_cause_summary="签名缓冲区偏移修复",
+            impact_summary="防止历史签名偏差",
+            self_check_steps=["检查版本号"],
+            remediation_steps=["升级至最新版"],
+            official_references=[advisory.url],
+            community_tldr="请立即升级 Ledger Bitcoin App。",
+            source_name=advisory.source_name,
+            recalled_memories=[f"{recalled[0].memory_id} | {recalled[0].title}"],
+        )
+        store.save_brief(brief, "/app/reports/test.md")
+
+        briefs = store.list_briefs(limit=10)
+        self.assertEqual(len(briefs), 1)
+        self.assertEqual(briefs[0]["severity"], "CRITICAL")
+
+        prs = store.list_advisories(source_kinds=("github_prs",), limit=10)
+        self.assertEqual(len(prs), 1)
+        self.assertTrue(prs[0]["has_brief"])
+
+        run = AgentRunSummary(
+            run_id="run-001",
+            started_at="2026-12-13T01:00:00+00:00",
+            finished_at="2026-12-13T01:00:10+00:00",
+            sources_checked=54,
+            items_collected=100,
+            items_relevant=50,
+            items_new=1,
+            reports_generated=["/app/reports/test.md"],
+        )
+        store.save_run(run)
+        runs = store.list_runs(limit=5)
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(runs[0]["run_id"], "run-001")
+
+        # Verify factory selects Firestore when configured
+        cfg = AgentConfig(
+            storage_backend="firestore",
+            firestore_project_id="demo-gcp-project",
+            firestore_access_token="dummy-token",
+        )
+        fs_store, fs_mem = create_storage_backends(cfg)
+        self.assertIsInstance(fs_store, FirestoreStateStore)
+        self.assertIsInstance(fs_mem, FirestoreKnowledgeMemory)
 
 
 if __name__ == "__main__":

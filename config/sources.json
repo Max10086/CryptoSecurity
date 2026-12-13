@@ -288,7 +288,8 @@
       "kind": "cisa_kev",
       "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
       "enabled": true,
-      "tags": ["cisa-kev", "actively-exploited", "infrastructure", "zero-day", "rce"]
+      "tags": ["cisa-kev", "actively-exploited", "infrastructure", "zero-day", "rce"],
+      "extra": {"max_items": 15}
     },
     {
       "name": "Bitcoin Core Official Advisories & News",

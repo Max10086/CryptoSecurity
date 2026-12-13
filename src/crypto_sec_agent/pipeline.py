@@ -74,9 +74,10 @@ class CryptoSecurityAgent:
     def _collect_single_source(self, source: FeedSource) -> tuple[str, list[RawAdvisory], str | None]:
         try:
             collector = self._get_collector(source)
+            per_source_limit = int(source.extra.get("max_items") or self.config.max_items_per_source)
             items = collector.collect(
                 source=source,
-                max_items=self.config.max_items_per_source,
+                max_items=per_source_limit,
                 timeout=self.config.http_timeout_seconds,
             )
             logger.info("Collected %d items from %s", len(items), source.name)

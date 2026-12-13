@@ -23,7 +23,7 @@ COPY knowledge ./knowledge
 COPY data/sample_incidents.json ./data/sample_incidents.json
 
 RUN mkdir -p /app/data /app/reports \
-    && python3 -m crypto_sec_agent memory sync --db /app/data/state.db --knowledge-dir /app/knowledge/cases \
+    && python3 -m crypto_sec_agent memory --db /app/data/state.db --knowledge-dir /app/knowledge/cases sync \
     && chown -R app:app /app
 
 USER app

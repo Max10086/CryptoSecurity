@@ -123,13 +123,15 @@ class FirestoreRestClient:
         self._cached_token = ""
         self._token_expires_at = 0.0
         self.project_id = project_id.strip() or self._discover_project_id()
+
+    @property
+    def base_documents_url(self) -> str:
+        if not self.project_id:
+            self.project_id = self._discover_project_id()
         if not self.project_id:
             raise ValueError(
                 "Firestore project_id is required. Set FIRESTORE_PROJECT_ID or GOOGLE_CLOUD_PROJECT."
             )
-
-    @property
-    def base_documents_url(self) -> str:
         db_encoded = urllib.parse.quote(self.database_id, safe="()")
         if self.emulator_host:
             scheme = "http" if not self.emulator_host.startswith(("http://", "https://")) else ""

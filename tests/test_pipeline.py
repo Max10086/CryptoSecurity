@@ -493,6 +493,10 @@ class WebDashboardTests(unittest.TestCase):
             refresh_data = json.loads(body.decode("utf-8"))
             self.assertEqual(refresh_data["items_new"], 2)
 
+            status, _, body, _ = app.handle_get("/healthz")
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body.decode("utf-8"))["status"], "ok")
+
             status, _, body, _ = app.handle_get("/")
             self.assertEqual(status, 200)
             html = body.decode("utf-8")

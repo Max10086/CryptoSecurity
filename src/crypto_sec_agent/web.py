@@ -1655,6 +1655,13 @@ DASHBOARD_HTML = """<!doctype html>
         const data = await briefRes.json();
         const walletData = await walletRes.json();
         const memData = await memRes.json();
+        if (!briefRes.ok) {
+          showBanner("后端存储读取失败：" + (data.error || briefRes.status), "err");
+        } else if (!memRes.ok) {
+          showBanner("长期记忆库读取失败：" + (memData.error || memRes.status), "err");
+        } else if (walletData.startup_error) {
+          showBanner("Firestore 初始化提示：" + walletData.startup_error, "err");
+        }
         state.briefs = data.briefs || [];
         state.runs = data.runs || [];
         state.walletPrs = walletData.prs || [];
@@ -1758,10 +1765,29 @@ class DashboardApp:
     def __init__(self, config: AgentConfig, refresh_limit_new: int = 5) -> None:
         self.config = config
         self.refresh_limit_new = refresh_limit_new
-        self.store, self.memory = create_storage_backends(config)
-        self.memory.sync_from_directory()
         self.publisher = CommunityPublisher(config.reports_dir)
         self._refresh_lock = threading.Lock()
+        self._startup_error = ""
+        self.store, self.memory = create_storage_backends(config)
+
+        # Keep container startup instant for Cloud Run PORT=8080 health checks:
+        # for SQLite sync synchronously (instant), for remote Firestore seed asynchronously.
+        if getattr(self.store, "backend_name", "sqlite") == "sqlite":
+            self.memory.sync_from_directory()
+        else:
+            threading.Thread(
+                target=self._safe_seed_memory,
+                name="firestore-memory-seed",
+                daemon=True,
+            ).start()
+
+    def _safe_seed_memory(self) -> None:
+        try:
+            synced = self.memory.sync_from_directory()
+            logger.info("Background memory sync completed (%d new records).", synced)
+        except Exception as exc:  # noqa: BLE001
+            self._startup_error = str(exc)
+            logger.exception("Background memory sync failed: %s", exc)
 
     def handle_get(
         self,
@@ -1770,6 +1796,17 @@ class DashboardApp:
         parsed = urllib.parse.urlparse(raw_path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
+
+        if path == "/healthz":
+            payload = json.dumps(
+                {
+                    "status": "ok",
+                    "storage_backend": getattr(self.store, "description", self.config.storage_backend),
+                    "startup_error": self._startup_error,
+                },
+                ensure_ascii=False,
+            ).encode("utf-8")
+            return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
 
         if path in ("/", "/index.html"):
             return (
@@ -1780,16 +1817,26 @@ class DashboardApp:
             )
 
         if path == "/api/briefs":
-            briefs = self.store.list_briefs(limit=200)
-            runs = self.store.list_runs(limit=10)
-            payload = json.dumps({"briefs": briefs, "runs": runs}, ensure_ascii=False).encode("utf-8")
-            return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
+            try:
+                briefs = self.store.list_briefs(limit=200)
+                runs = self.store.list_runs(limit=10)
+                payload = json.dumps({"briefs": briefs, "runs": runs}, ensure_ascii=False).encode("utf-8")
+                return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("GET /api/briefs failed")
+                payload = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8")
+                return (HTTPStatus.INTERNAL_SERVER_ERROR, "application/json; charset=utf-8", payload, {})
 
         if path == "/api/wallet-watch":
-            prs = self.store.list_advisories(
-                source_kinds=("github_prs", "github_releases"),
-                limit=150,
-            )
+            try:
+                prs = self.store.list_advisories(
+                    source_kinds=("github_prs", "github_releases"),
+                    limit=150,
+                )
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("GET /api/wallet-watch failed to list advisories")
+                prs = []
+                self._startup_error = str(exc)
             sources_payload = [
                 {
                     "name": s.name,
@@ -1808,20 +1855,31 @@ class DashboardApp:
                     "x_live_enabled": bool(self.config.x_bearer_token or self.config.rsshub_base_url),
                     "github_token_configured": bool(self.config.github_token),
                     "storage_backend": getattr(self.store, "description", self.config.storage_backend),
+                    "startup_error": self._startup_error,
                 },
                 ensure_ascii=False,
             ).encode("utf-8")
             return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
 
         if path == "/api/memories":
-            self.memory.sync_from_directory()
-            memories = [rec.to_dict() for rec in self.memory.list_all()]
-            payload = json.dumps({"memories": memories}, ensure_ascii=False).encode("utf-8")
-            return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
+            try:
+                self.memory.sync_from_directory()
+                memories = [rec.to_dict() for rec in self.memory.list_all()]
+                payload = json.dumps({"memories": memories}, ensure_ascii=False).encode("utf-8")
+                return (HTTPStatus.OK, "application/json; charset=utf-8", payload, {})
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("GET /api/memories failed")
+                payload = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8")
+                return (HTTPStatus.INTERNAL_SERVER_ERROR, "application/json; charset=utf-8", payload, {})
 
         if path.startswith("/api/memories/"):
             mem_id = urllib.parse.unquote(path[len("/api/memories/") :]).strip("/")
-            rec = self.memory.get(mem_id)
+            try:
+                rec = self.memory.get(mem_id)
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("GET /api/memories/%s failed", mem_id)
+                payload = json.dumps({"error": str(exc)}, ensure_ascii=False).encode("utf-8")
+                return (HTTPStatus.INTERNAL_SERVER_ERROR, "application/json; charset=utf-8", payload, {})
             if rec is None:
                 payload = json.dumps({"error": "Memory not found"}).encode("utf-8")
                 return (HTTPStatus.NOT_FOUND, "application/json; charset=utf-8", payload, {})

@@ -487,7 +487,9 @@ class WebDashboardTests(unittest.TestCase):
 
             status, _, body, _ = app.handle_get("/")
             self.assertEqual(status, 200)
-            self.assertIn("Crypto Security Intelligence", body.decode("utf-8"))
+            html = body.decode("utf-8")
+            self.assertIn("Crypto Security Intelligence", html)
+            self.assertEqual(html.count("const recalledHtml ="), 1)
 
             status, _, body, _ = app.handle_get("/api/briefs")
             self.assertEqual(status, 200)

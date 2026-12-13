@@ -1464,22 +1464,10 @@ DASHBOARD_HTML = """<!doctype html>
     function renderDetail(row) {
       const el = document.getElementById("detailView");
       if (!row) {
-        const recalledHtml = (b.recalled_memories || []).length
-        ? `<section class="section">
-            <h2>关联历史安全记忆（Agent Memory Recall）</h2>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              ${b.recalled_memories.map((entry) => {
-                const mid = String(entry).split("|")[0].trim();
-                return `<button class="memory-pill" type="button" data-jump-mid="${escapeHtml(mid)}">${escapeHtml(entry)}</button>`;
-              }).join("")}
-            </div>
-          </section>`
-        : "";
-
-      el.innerHTML = `
+        el.innerHTML = `
           <div class="empty-state">
-            <h3>请选择左侧一条安全情报</h3>
-            <p>这里将展示结构化时间线、高层次成因、用户自查清单以及可直接发布的社区短文案。</p>
+            <h3>暂无已归档的实时安全简报</h3>
+            <p>点击右上角「抓取最新线上情报」立即从 54 个权威源拉取并生成中文简报，或切换顶部「长期安全记忆库」查看已预装的 10 份经典复盘案例。</p>
           </div>`;
         return;
       }
